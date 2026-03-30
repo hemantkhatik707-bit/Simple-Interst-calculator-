@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>एडवांस ब्याज कैलकुलेटर</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --success: #16a34a;
+            --bg: #f8fafc;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .calc-card {
+            background: white;
+            width: 100%;
+            max-width: 450px;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+
+        h2 { text-align: center; color: #1e293b; margin-bottom: 25px; font-size: 24px; border-bottom: 3px solid var(--primary); display: inline-block; width: 100%; padding-bottom: 10px; }
+
+        .group { margin-bottom: 20px; }
+
+        label { display: block; margin-bottom: 8px; font-weight: 600; color: #475569; }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 16px;
+            box-sizing: border-box;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
+
+        .flex-row { display: flex; gap: 10px; }
+        .flex-row input { flex: 1.5; }
+        .flex-row select { flex: 1; }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover { background: #1d4ed8; }
+
+        #result-box {
+            margin-top: 25px;
+            padding: 20px;
+            background: #f1f5f9;
+            border-radius: 12px;
+            display: none;
+            border: 1px solid #e2e8f0;
+        }
+
+        .res-line { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 17px; }
+        .total-line { border-top: 2px dashed #cbd5e1; margin-top: 10px; padding-top: 10px; color: var(--success); font-weight: 800; font-size: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="calc-card">
+    <h2>ब्याज कैलकुलेटर</h2>
+    
+    <!-- मूलधन -->
+    <div class="group">
+        <label>मूलधन (Principal Amount)</label>
+        <input type="number" id="principal" placeholder="रकम लिखें (उदा: 5000)">
+    </div>
+
+    <!-- ब्याज दर + टाइप (दिन/महीना/साल) -->
+    <div class="group">
+        <label>ब्याज दर (Interest Rate %)</label>
+        <div class="flex-row">
+            <input type="number" id="rate" step="0.01" placeholder="दर">
+            <select id="rateType">
+                <option value="daily">प्रति दिन</option>
+                <option value="monthly">प्रति माह</option>
+                <option value="yearly" selected>प्रति वर्ष</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- समय + टाइप (दिन/महीना/साल) -->
+    <div class="group">
+        <label>समय (Time Period)</label>
+        <div class="flex-row">
+            <input type="number" id="timeValue" placeholder="कितना">
+            <select id="timeUnit">
+                <option value="days">दिन</option>
+                <option value="months">महीने</option>
+                <option value="years" selected>साल</option>
+            </select>
+        </div>
+    </div>
+
+    <button onclick="calculate()">हिसाब जोड़ें</button>
+
+    <div id="result-box">
+        <div class="res-line"><span>ब्याज:</span> <span id="outInt">₹0</span></div>
+        <div class="res-line total-line"><span>कुल रकम:</span> <span id="outTotal">₹0</span></div>
+    </div>
+</div>
+
+<script>
+    function calculate() {
+        const p = parseFloat(document.getElementById('principal').value);
+        const r = parseFloat(document.getElementById('rate').value);
+        const t = parseFloat(document.getElementById('timeValue').value);
+        
+        const rType = document.getElementById('rateType').value;
+        const tUnit = document.getElementById('timeUnit').value;
+
+        if (isNaN(p) || isNaN(r) || isNaN(t)) {
+            alert("कृपया सभी जानकारी सही से भरें!");
+            return;
+        }
+
+        // --- गणना का लॉजिक (सब कुछ दिनों में बदल कर) ---
+        
+        // 1. ब्याज दर को 'प्रति दिन' में बदलें
+        let dailyRate = r;
+        if (rType === "monthly") {
+            dailyRate = r / 30; // 1 महीने में 30 दिन मानकर
+        } else if (rType === "yearly") {
+            dailyRate = r / 365; // 1 साल में 365 दिन
+        }
+
+        // 2. समय को 'दिनों' में बदलें
+        let totalDays = t;
+        if (tUnit === "months") {
+            totalDays = t * 30;
+        } else if (tUnit === "years") {
+            totalDays = t * 365;
+        }
+
+        // 3. फाइनल कैलकुलेशन
+        // Formula: (P * Rate_Daily * Total_Days) / 100
+        const interest = (p * dailyRate * totalDays) / 100;
+        const total = p + interest;
+
+        // रिजल्ट दिखाना
+        document.getElementById('outInt').innerText = "₹" + interest.toLocaleString('en-IN', {maximumFractionDigits: 2});
+        document.getElementById('outTotal').innerText = "₹" + total.toLocaleString('en-IN', {maximumFractionDigits: 2});
+        document.getElementById('result-box').style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
+
